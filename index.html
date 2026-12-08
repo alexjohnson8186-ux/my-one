@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>বাংলা নিউজ ও ব্লগ পোর্টাল</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts (Bangla - Hind Siliguri) -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .toast {
+            transition: all 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col justify-between">
+
+    <!-- Top Bar -->
+    <div class="bg-red-700 text-white text-xs md:text-sm py-2 px-4 shadow-sm">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <span id="current-date" class="font-medium"></span>
+                <span class="hidden md:inline-block bg-red-800 px-2 py-0.5 rounded text-xs animate-pulse">সর্বশেষ আপডেট</span>
+            </div>
+            <div>
+                <button onclick="openAdminModal()" class="bg-white text-red-700 font-semibold px-3 py-1 rounded shadow hover:bg-gray-100 transition flex items-center gap-1.5 text-xs md:text-sm">
+                    <i class="fa-solid fa-lock"></i> Admin Post
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header / Navbar -->
+    <header class="bg-white shadow sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <a href="#" class="flex items-center gap-2">
+                <div class="bg-red-700 text-white p-2 rounded-lg font-bold text-2xl shadow">
+                    <i class="fa-solid fa-newspaper"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-red-700 tracking-tight">বাংলা নিউজ</h1>
+                    <p class="text-xs text-gray-500">সত্য ও বস্তুনিষ্ঠ সংবাদ মাধ্যম</p>
+                </div>
+            </a>
+            <div class="hidden md:flex items-center space-x-6 text-gray-600 font-medium">
+                <a href="#" class="hover:text-red-700 transition">প্রচ্ছদ</a>
+                <a href="#posts-section" class="hover:text-red-700 transition">সকল খবর</a>
+                <a href="#" class="hover:text-red-700 transition">রাজনীতি</a>
+                <a href="#" class="hover:text-red-700 transition">প্রযুক্তি</a>
+                <a href="#" class="hover:text-red-700 transition">বিনোদন</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 py-6 w-full">
+
+        <!-- Breaking News / Hero Section -->
+        <section class="mb-8 bg-gradient-to-r from-red-600 to-red-800 text-white rounded-2xl p-6 md:p-10 shadow-xl relative overflow-hidden">
+            <div class="relative z-10 max-w-2xl">
+                <span class="bg-white text-red-700 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-4 inline-block">ব্রেকিং নিউজ</span>
+                <h2 id="hero-title" class="text-2xl md:text-4xl font-bold mb-3 leading-tight">লোড হচ্ছে...</h2>
+                <p id="hero-desc" class="text-red-100 text-sm md:text-base line-clamp-2 mb-4">দয়া করে একটু অপেক্ষা করুন, সর্বশেষ সংবাদ লোড হচ্ছে।</p>
+                <div class="flex items-center gap-3 text-xs text-red-200">
+                    <span><i class="fa-regular fa-clock"></i> <span id="hero-date">--</span></span>
+                </div>
+            </div>
+            <div class="absolute right-0 bottom-0 opacity-10 transform translate-x-10 translate-y-10">
+                <i class="fa-solid fa-newspaper text-9xl"></i>
+            </div>
+        </section>
+
+        <!-- Posts Section -->
+        <section id="posts-section" class="mb-12">
+            <div class="flex justify-between items-center mb-6 border-b pb-3">
+                <h3 class="text-xl md:text-2xl font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fa-solid fa-fire text-red-600"></i> সাম্প্রতিক পোস্টসমূহ
+                </h3>
+                <span id="post-count" class="text-sm bg-gray-200 text-gray-700 px-3 py-1 rounded-full font-medium">০ টি পোস্ট</span>
+            </div>
+
+            <!-- Loader -->
+            <div id="loading-spinner" class="flex justify-center items-center py-20">
+                <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-red-700"></div>
+            </div>
+
+            <!-- Post Grid -->
+            <div id="posts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Posts will be injected here dynamically -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="hidden text-center py-16 bg-white rounded-xl shadow-sm border border-dashed border-gray-300">
+                <i class="fa-regular fa-folder-open text-4xl text-gray-400 mb-3"></i>
+                <p class="text-gray-500 font-medium">কোনো পোস্ট পাওয়া যায়নি।</p>
+                <p class="text-xs text-gray-400 mt-1">Admin Post বাটনে ক্লিক করে নতুন পোস্ট যোগ করুন।</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Admin Password Modal -->
+    <div id="admin-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
+            <div class="flex justify-between items-center mb-4 border-b pb-3">
+                <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fa-solid fa-lock text-red-600"></i> অ্যাডমিন লগইন
+                </h3>
+                <button onclick="closeAdminModal()" class="text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
+            </div>
+            <form id="admin-login-form" onsubmit="handleAdminLogin(event)">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">পিন কোড দিন (পাসওয়ার্ড: 1234)</label>
+                    <input type="password" id="admin-pin" required maxlength="4" placeholder="****" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none text-center tracking-widest text-xl">
+                </div>
+                <button type="submit" class="w-full bg-red-700 text-white font-semibold py-2.5 rounded-lg hover:bg-red-800 transition shadow">
+                    লগইন করুন
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create Post Modal (Admin Panel) -->
+    <div id="create-post-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl transform transition-all max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4 border-b pb-3">
+                <h3 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-red-600"></i> নতুন পোস্ট তৈরি করুন
+                </h3>
+                <button onclick="closeCreatePostModal()" class="text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
+            </div>
+            <form id="create-post-form" onsubmit="handleCreatePost(event)">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">শিরোনাম (Title)</label>
+                    <input type="text" id="post-title" required placeholder="খবরের শিরোনাম এখানে লিখুন..." class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none">
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">বিস্তারিত বিবরণ (Details)</label>
+                    <textarea id="post-details" required rows="5" placeholder="খবরের বিস্তারিত বিবরণ এখানে লিখুন..." class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none"></textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">ছবি যুক্ত করুন (গ্যালারি থেকে বা ফাইল)</label>
+                    <input type="file" id="post-image-file" accept="image/*" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-red-50 file:text-red-700 hover:file:bg-red-100 mb-2">
+                    <p class="text-xs text-gray-400 mb-2">অথवा ছবির সরাসরি লিঙ্ক দিতে পারেন:</p>
+                    <input type="url" id="post-image-url" placeholder="https://example.com/image.jpg" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500 focus:outline-none text-sm">
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2 border-t">
+                    <button type="button" onclick="closeCreatePostModal()" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition font-medium">বাতিল</button>
+                    <button type="submit" id="submit-post-btn" class="px-6 py-2 bg-red-700 text-white rounded-lg hover:bg-red-800 transition font-semibold flex items-center gap-2">
+                        <span>পোস্ট লাইভ করুন</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Post Details Modal (Full View) -->
+    <div id="view-post-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-white rounded-2xl max-w-3xl w-full p-6 shadow-2xl transform transition-all max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4 border-b pb-3">
+                <span id="modal-post-date" class="text-xs bg-red-100 text-red-700 font-semibold px-2.5 py-1 rounded-full">--</span>
+                <button onclick="closeViewModal()" class="text-gray-400 hover:text-gray-600 text-xl font-bold">&times;</button>
+            </div>
+            <h2 id="modal-post-title" class="text-2xl md:text-3xl font-bold text-gray-800 mb-4"></h2>
+            <div id="modal-post-image-container" class="mb-4 rounded-xl overflow-hidden shadow max-h-96">
+                <img id="modal-post-image" src="" alt="Post Image" class="w-full h-full object-cover">
+            </div>
+            <div id="modal-post-details" class="text-gray-700 leading-relaxed whitespace-pre-line text-base"></div>
+            <div class="mt-6 pt-4 border-t flex justify-end">
+                <button onclick="closeViewModal()" class="px-5 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition font-medium">বন্ধ করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-gray-900 text-white px-6 py-3 rounded-xl shadow-xl flex items-center gap-3">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-green-400 text-lg"></i>
+        <span id="toast-msg">সফল হয়েছে!</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-gray-400 py-8 border-t border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <div class="flex justify-center items-center gap-2 mb-3">
+                <div class="bg-red-700 text-white p-1.5 rounded font-bold text-lg">
+                    <i class="fa-solid fa-newspaper"></i>
+                </div>
+                <span class="text-white font-bold text-xl">বাংলা নিউজ</span>
+            </div>
+            <p class="text-sm mb-4">সর্বশেষ বাংলা খবর ও ব্লগ পড়ার নির্ভরযোগ্য মাধ্যম।</p>
+            <p class="text-xs text-gray-500">&copy; ২০২৩-২০২৪ বাংলা নিউজ। সর্বस्वস্বত্ব সংরক্ষিত।</p>
+        </div>
+    </footer>
+
+    <!-- Firebase SDKs (Modular v10.12.0) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-analytics.js";
+        import { getFirestore, collection, addDoc, getDocs, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyAYYhSc9tQ6d_HZEhcadWX7Cfk0DxDv6Cg",
+            authDomain: "web-app-57078.firebaseapp.com",
+            projectId: "web-app-57078",
+            storageBucket: "web-app-57078.firebasestorage.app",
+            messagingSenderId: "124436346896",
+            appId: "1:124436346896:web:e7559a8b54c6c9a548f295",
+            measurementId: "G-9PRJ3HY996"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const db = getFirestore(app);
+
+        // Date Display
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        document.getElementById('current-date').innerText = new Date().toLocaleDateString('bn-BD', options);
+
+        // Toast Helper
+        window.showToast = function(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+            const toastIcon = document.getElementById('toast-icon');
+
+            toastMsg.innerText = message;
+            if(isError) {
+                toastIcon.className = "fa-solid fa-triangle-exclamation text-red-400 text-lg";
+            } else {
+                toastIcon.className = "fa-solid fa-circle-check text-green-400 text-lg";
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 4000);
+        }
+
+        // Admin Auth Flow
+        window.openAdminModal = function() {
+            document.getElementById('admin-modal').classList.remove('hidden');
+            document.getElementById('admin-pin').value = '';
+            document.getElementById('admin-pin').focus();
+        }
+
+        window.closeAdminModal = function() {
+            document.getElementById('admin-modal').classList.add('hidden');
+        }
+
+        window.handleAdminLogin = function(e) {
+            e.preventDefault();
+            const pin = document.getElementById('admin-pin').value;
+            if(pin === '1234') {
+                closeAdminModal();
+                document.getElementById('create-post-modal').classList.remove('hidden');
+                showToast('অ্যাডমিন প্যানেলে সফলভাবে প্রবেশ করেছেন!');
+            } else {
+                showToast('ভুল পিন কোড! সঠিক পিন দিন (1234)', true);
+            }
+        }
+
+        window.closeCreatePostModal = function() {
+            document.getElementById('create-post-modal').classList.add('hidden');
+            document.getElementById('create-post-form').reset();
+        }
+
+        // Create Post Logic with ImgBB Upload & Firestore
+        window.handleCreatePost = async function(e) {
+            e.preventDefault();
+            const title = document.getElementById('post-title').value.trim();
+            const details = document.getElementById('post-details').value.trim();
+            const imageFile = document.getElementById('post-image-file').files[0];
+            const imageUrlInput = document.getElementById('post-image-url').value.trim();
+            const submitBtn = document.getElementById('submit-post-btn');
+
+            if(!title || !details) {
+                showToast('অনুগ্রহ করে শিরোনাম ও বিস্তারিত লিখুন।', true);
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> আপলোড হচ্ছে...`;
+
+            try {
+                let imageUrl = imageUrlInput || 'https://images.unsplash.com/photo-1585829365295-ab7cd400c167?w=800&auto=format&fit=crop&q=60';
+
+                // If file is selected, upload to ImgBB
+                if(imageFile) {
+                    const formData = new FormData();
+                    formData.append('image', imageFile);
+
+                    const imgbbRes = await fetch('https://api.imgbb.com/1/upload?key=e9992843a050c795b1d59a3c8be3afb6', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    const imgbbData = await imgbbRes.json();
+                    if(imgbbData.success) {
+                        imageUrl = imgbbData.data.url;
+                    } else {
+                        throw new Error('ছবি আপলোড ব্যর্থ হয়েছে।');
+                    }
+                }
+
+                // Save to Firestore
+                await addDoc(collection(db, "posts"), {
+                    title: title,
+                    details: details,
+                    image: imageUrl,
+                    createdAt: serverTimestamp()
+                });
+
+                showToast('পোস্ট সফলভাবে লাইভ করা হয়েছে!');
+                closeCreatePostModal();
+
+            } catch (error) {
+                console.error(error);
+                showToast('ত্রুটি: ' + error.message, true);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<span>পোস্ট লাইভ করুন</span>`;
+            }
+        }
+
+        // Real-time Fetch and Display Posts
+        const q = query(collection(db, "posts"), orderBy("createdAt", "desc"));
+        onSnapshot(q, (snapshot) => {
+            const postsGrid = document.getElementById('posts-grid');
+            const loadingSpinner = document.getElementById('loading-spinner');
+            const emptyState = document.getElementById('empty-state');
+            const postCount = document.getElementById('post-count');
+
+            postsGrid.innerHTML = '';
+            loadingSpinner.style.display = 'none';
+
+            if (snapshot.empty) {
+                emptyState.classList.remove('hidden');
+                postCount.innerText = '০ টি পোস্ট';
+                // Reset Hero
+                document.getElementById('hero-title').innerText = 'স্বাগতম বাংলা নিউজে';
+                document.getElementById('hero-desc').innerText = 'শীঘ্রই নতুন সংবাদ যোগ করা হবে।';
+                document.getElementById('hero-date').innerText = 'এখনই';
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            postCount.innerText = `${snapshot.size} টি পোস্ট`;
+
+            let isFirst = true;
+            snapshot.forEach((docSnap) => {
+                const post = docSnap.data();
+                const postId = docSnap.id;
+                const dateStr = post.createdAt ? new Date(post.createdAt.toDate()).toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' }) : 'সবেমাত্র';
+
+                // Set First post as Hero News
+                if (isFirst) {
+                    document.getElementById('hero-title').innerText = post.title;
+                    document.getElementById('hero-desc').innerText = post.details;
+                    document.getElementById('hero-date').innerText = dateStr;
+                    isFirst = false;
+                }
+
+                // Render Card
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-100 flex flex-col justify-between overflow-hidden group";
+                card.innerHTML = `
+                    <div>
+                        <div class="h-48 overflow-hidden relative">
+                            <img src="${post.image}" alt="News Image" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                            <span class="absolute top-3 left-3 bg-red-700 text-white text-xs font-semibold px-2.5 py-1 rounded-full shadow">নিউজ</span>
+                        </div>
+                        <div class="p-5">
+                            <div class="flex items-center gap-2 text-xs text-gray-400 mb-2">
+                                <i class="fa-regular fa-calendar"></i> <span>${dateStr}</span>
+                            </div>
+                            <h4 class="text-lg font-bold text-gray-800 mb-2 line-clamp-2 group-hover:text-red-700 transition">${post.title}</h4>
+                            <p class="text-gray-600 text-sm line-clamp-3 mb-4">${post.details}</p>
+                        </div>
+                    </div>
+                    <div class="px-5 pb-5 pt-0">
+                        <button onclick='openViewModal(${JSON.stringify(post).replace(/'/g, "&#39;")})' class="w-full bg-gray-50 text-red-700 font-semibold py-2 rounded-xl hover:bg-red-700 hover:text-white transition duration-300 border border-red-200 text-sm">
+                            সম্পূর্ণ পড়ুন <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                `;
+                postsGrid.appendChild(card);
+            });
+        }, (error) => {
+            console.error("Firebase Error:", error);
+            document.getElementById('loading-spinner').style.display = 'none';
+            showToast('ডাটা লোড করতে সমস্যা হয়েছে। Firestore Rules চেক করুন।', true);
+        });
+
+        // View Single Post Modal Functions
+        window.openViewModal = function(post) {
+            document.getElementById('modal-post-title').innerText = post.title;
+            document.getElementById('modal-post-details').innerText = post.details;
+            document.getElementById('modal-post-image').src = post.image;
+            document.getElementById('modal-post-date').innerText = post.createdAt ? new Date(post.createdAt.seconds * 1000).toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' }) : 'সবেমাত্র';
+            document.getElementById('view-post-modal').classList.remove('hidden');
+        }
+
+        window.closeViewModal = function() {
+            document.getElementById('view-post-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
